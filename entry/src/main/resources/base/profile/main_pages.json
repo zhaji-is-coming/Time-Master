@@ -1,5 +1,8 @@
 {
   "src": [
-    "pages/Index"
+    "pages/Index",
+    "pages/todo/TodoAddPage",
+    "pages/pomodoro/PomodoroSettingsPage",
+    "pages/important/ImportantEditPage"
   ]
 }

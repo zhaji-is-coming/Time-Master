@@ -1,7 +1,7 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { AppConstants } from '../common/constants/AppConstants';
+import { AppConstants } from '../../common/constants/AppConstants';
 
 const DOMAIN = 0x0001;
 const TAG = 'StorageService';

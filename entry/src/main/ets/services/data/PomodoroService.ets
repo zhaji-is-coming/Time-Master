@@ -15,10 +15,29 @@ const TAG = 'PomodoroService';
 type SessionListener = (session: PomodoroSession) => void;
 type PhaseCompleteListener = (phase: PomodoroPhase) => void;
 
+function cloneConfig(config: PomodoroConfig): PomodoroConfig {
+  return {
+    focusMinutes: config.focusMinutes,
+    shortBreakMinutes: config.shortBreakMinutes,
+    longBreakMinutes: config.longBreakMinutes,
+    longBreakInterval: config.longBreakInterval
+  };
+}
+
+function cloneSession(session: PomodoroSession): PomodoroSession {
+  return {
+    phase: session.phase,
+    remainingSeconds: session.remainingSeconds,
+    isRunning: session.isRunning,
+    todayCompletedCount: session.todayCompletedCount,
+    completedInCycle: session.completedInCycle
+  };
+}
+
 export class PomodoroService {
   private static instance: PomodoroService;
   private storageService: StorageService = StorageService.getInstance();
-  private config: PomodoroConfig = { ...DEFAULT_POMODORO_CONFIG };
+  private config: PomodoroConfig = cloneConfig(DEFAULT_POMODORO_CONFIG);
   private session: PomodoroSession = PomodoroService.createInitialSession();
   private timerId: number = -1;
   private sessionListener: SessionListener | null = null;
@@ -59,7 +78,7 @@ export class PomodoroService {
       try {
         this.config = JSON.parse(configRaw) as PomodoroConfig;
       } catch {
-        this.config = { ...DEFAULT_POMODORO_CONFIG };
+        this.config = cloneConfig(DEFAULT_POMODORO_CONFIG);
       }
     }
     await this.loadTodayStats();
@@ -67,15 +86,15 @@ export class PomodoroService {
   }
 
   public getConfig(): PomodoroConfig {
-    return { ...this.config };
+    return cloneConfig(this.config);
   }
 
   public getSession(): PomodoroSession {
-    return { ...this.session };
+    return cloneSession(this.session);
   }
 
   public async saveConfig(config: PomodoroConfig): Promise<void> {
-    this.config = { ...config };
+    this.config = cloneConfig(config);
     await this.storageService.setString(AppConstants.KEY_POMODORO_CONFIG, JSON.stringify(this.config));
     if (!this.session.isRunning && this.session.phase === 'idle') {
       this.session.remainingSeconds = this.config.focusMinutes * 60;
@@ -175,7 +194,7 @@ export class PomodoroService {
   }
 
   private notifySession(): void {
-    this.sessionListener?.({ ...this.session });
+    this.sessionListener?.(cloneSession(this.session));
   }
 
   private async loadTodayStats(): Promise<void> {
